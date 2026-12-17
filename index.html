@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小豆 · 会玩网络热梗的极小中文模型</title>
+<style>
+  :root{
+    --bg:#0a0a0c; --surface:#131317; --surface2:#1a1a20;
+    --line:#26262e; --text:#ededf0; --muted:#8b8b96;
+    --accent:#ff7a45; --accent2:#7cf3a0; --danger:#ff5c5c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px}
+  /* 顶栏 */
+  header{position:sticky;top:0;z-index:10;background:rgba(10,10,12,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;height:56px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:.3px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px var(--accent2)}
+  .repo{font-size:13px;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:999px;transition:.2s}
+  .repo:hover{color:var(--text);border-color:var(--accent)}
+  /* hero */
+  .hero{padding:64px 0 40px}
+  .tag{display:inline-block;font-size:12px;color:var(--accent2);border:1px solid rgba(124,243,160,.3);background:rgba(124,243,160,.07);padding:4px 10px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:34px;line-height:1.3;font-weight:800;letter-spacing:-.5px}
+  h1 em{font-style:normal;color:var(--accent)}
+  .sub{color:var(--muted);margin-top:14px;font-size:15px;max-width:600px}
+  /* 数字 */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:36px 0 8px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 14px}
+  .stat b{display:block;font-size:22px;font-weight:800;letter-spacing:-.5px}
+  .stat span{font-size:12px;color:var(--muted)}
+  /* 区块 */
+  section{padding:44px 0;border-top:1px solid var(--line)}
+  h2{font-size:19px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  h2::before{content:"";width:3px;height:16px;background:var(--accent);border-radius:2px}
+  .hint{color:var(--muted);font-size:13px;margin-bottom:22px}
+  /* 对话对比 */
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px}
+  .card .who{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+  .card .who i{width:6px;height:6px;border-radius:50%;display:inline-block;background:var(--muted)}
+  .card.ft{border-color:rgba(255,122,69,.35);background:linear-gradient(180deg,rgba(255,122,69,.06),transparent 60%),var(--surface)}
+  .card.ft .who i{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  .card p{font-size:14.5px}
+  .q{grid-column:1/-1;font-size:14px;color:var(--text);background:var(--surface2);border-left:2px solid var(--accent);border-radius:0 8px 8px 0;padding:9px 12px}
+  /* 模式 */
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mode{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .mode h3{font-size:15px;margin-bottom:8px}
+  .mode.free h3{color:var(--accent)}
+  .mode.formal h3{color:var(--accent2)}
+  .mode p{font-size:13.5px;color:var(--muted)}
+  .mode code{color:var(--text);background:var(--surface2);padding:1px 5px;border-radius:4px;font-size:12px}
+  /* 代码 */
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font-size:13px;line-height:1.65}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#d8d8de}
+  .cmt{color:#5f5f6b}
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12.5px}
+  td:first-child{color:var(--muted);width:34%}
+  /* 缺点 */
+  .flaws{list-style:none;display:grid;gap:10px}
+  .flaws li{display:flex;gap:10px;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .flaws li b{color:var(--danger);flex:0 0 auto}
+  footer{padding:40px 0 60px;color:var(--muted);font-size:12.5px;text-align:center;border-top:1px solid var(--line)}
+  @media(max-width:680px){
+    h1{font-size:26px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .pair,.modes{grid-template-columns:1fr}
+    .hero{padding:44px 0 28px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="brand"><span class="dot"></span>小豆 / xiaodou</div>
+    <a class="repo" href="https://github.com/frank-bonus18/xiaodou-meme-llm">GitHub 仓库 ↗</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div class="tag">Qwen2.5-0.5B · LoRA · CPU 训练</div>
+    <h1>一个 <em>4.94 亿参数</em>的中文小模型，<br>学会了用网络热梗说话。</h1>
+    <p class="sub">基座是通义千问 2.5-0.5B-Instruct，在 2 核 CPU、4G 内存、没有显卡的机器上用 LoRA 微调。整份 adapter 只有 34MB，风格从教科书腔切成了网聊腔，而且能靠一句 system 提示随时切回正式语体。</p>
+
+    <div class="stats">
+      <div class="stat"><b>4.94亿</b><span>基座参数量</span></div>
+      <div class="stat"><b>2.78</b><span>验证集 loss</span></div>
+      <div class="stat"><b>269</b><span>对话语料条数</span></div>
+      <div class="stat"><b>34MB</b><span>LoRA adapter</span></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>同一句话，两种回答</h2>
+    <p class="hint">左边是原版 Qwen2.5-0.5B，右边是微调后的「小豆」。全部为真实运行输出，温度为 0.45。</p>
+
+    <div class="pair">
+      <div class="q">啥叫大结果</div>
+      <div class="card"><div class="who"><i></i>基座 Qwen2.5-0.5B</div><p>大结果通常指的是在某个项目或计划中，最终的结果非常理想且令人满意。比如，如果你在创业时选择了正确的市场策略……</p></div>
+      <div class="card ft"><div class="who"><i></i>小豆</div><p>就是真的把想干的事干了，而不是一时兴起。比如毕业那年拿到 offer，那叫一个大结果！</p></div>
+    </div>
+
+    <div class="pair">
+      <div class="q">推荐点吃的，预算三十</div>
+      <div class="card"><div class="who"><i></i>基座 Qwen2.5-0.5B</div><p>你可以试试吃点地道的川菜，比如宫保鸡丁、麻婆豆腐或者红烧肉，这些都是非常受欢迎的美食……</p></div>
+      <div class="card ft"><div class="who"><i></i>小豆</div><p>三文治、串串香、蒜蓉粉丝。属于预算基础，口味不基础。</p></div>
+    </div>
+
+    <div class="pair">
+      <div class="q">我失恋了，好难过</div>
+      <div class="card"><div class="who"><i></i>基座 Qwen2.5-0.5B</div><p>哎呀，听到你失恋了确实很难过。失恋确实会让人感到痛苦和失落，但请记住，每个人都有自己的幸福时光……</p></div>
+      <div class="card ft"><div class="who"><i></i>小豆</div><p>哈哈哈这事儿得好好扛，别自己给自己发退学通知。先当一天局主，第二天回来是你的。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>两种模式，同一份权重</h2>
+    <p class="hint">风格绑定在 system 提示上，不是焊死的——这是「能正常说话」的前提。</p>
+    <div class="modes">
+      <div class="mode free">
+        <h3>玩梗模式</h3>
+        <p>system 设为「爱玩梗的网友」，回答会自然带上破防、预制人、××基础不基础、大结果、手搓这类当下流行语。</p>
+      </div>
+      <div class="mode formal">
+        <h3>正经模式</h3>
+        <p>system 换成「专业严谨的助手」，同一个模型立刻回到干净语体。<br>问「什么是光合作用」，它答得标准，<b>一个梗都不带</b>。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>训练是怎么做的</h2>
+    <table>
+      <tr><th>项目</th><th>设置</th></tr>
+      <tr><td>基座</td><td>Qwen/Qwen2.5-0.5B-Instruct（Apache-2.0）</td></tr>
+      <tr><td>方法</td><td>LoRA，r=16 / alpha=32 / dropout=0.1，只训 8.8M 参数</td></tr>
+      <tr><td>语料</td><td>269 条手写对话，梗取自 2025–2026 真实年度流行语榜单</td></tr>
+      <tr><td>硬件</td><td>2 核 CPU / 3.9G 内存 / 无 GPU</td></tr>
+      <tr><td>内存优化</td><td>底座冻结 + 分块计算 lm_head loss + 梯度检查点 + 梯度累积</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>自己跑一遍</h2>
+    <p class="hint">仓库里已包含全部脚本与语料，没有上传基座权重（943MB，自行从 HuggingFace 拉取）。</p>
+<pre><code><span class="cmt"># 1. 拉取基座</span>
+huggingface-cli download Qwen/Qwen2.5-0.5B-Instruct --local-dir model
+
+<span class="cmt"># 2. 微调（CPU 也能跑，约 25 分钟一轮）</span>
+python3 scripts/train_lora.py --epochs 2 --lr 4e-4 --r 16 --alpha 32 \
+        --max_len 192 --out out/lora_adapter
+
+<span class="cmt"># 3. 跟它聊天</span>
+python3 scripts/chat.py --temp 0.35
+
+<span class="cmt"># 4. 正经模式</span>
+python3 scripts/chat.py --formal "什么是光合作用"</code></pre>
+  </section>
+
+  <section>
+    <h2>它做不到的事</h2>
+    <ul class="flaws">
+      <li><b>×</b><span>偶发半通顺短语，比如「别自己给自己发免疫棒」——这是 0.5B 参数量的天花板，不是训练没到位。</span></li>
+      <li><b>×</b><span>复杂长问题会漏字、掉细节，别拿它当知识库。</span></li>
+      <li><b>×</b><span>梗偏堆叠，一个回答能连用两三个「××基础不基础」，不够克制。</span></li>
+      <li><b>×</b><span>必须低温生成，temperature 建议 0.35–0.5，0.7 以上会明显跑飞。</span></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  小豆 · 基于 Qwen2.5-0.5B-Instruct 的 LoRA 微调实验　|　语料中的梗来自公开年度流行语榜单，仅供技术演示
+</footer>
+
+</body>
+</html>
