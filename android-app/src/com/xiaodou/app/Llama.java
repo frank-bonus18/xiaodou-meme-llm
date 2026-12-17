@@ -1,10 +1,26 @@
 package com.xiaodou.app;
 
-/** llama.cpp 的 Java 侧封装，一个实例对应一个模型。 */
+/**
+ * llama.cpp 的 Java 侧封装。
+ * 注意：so 不在 static 块里加载 —— 那样一旦加载失败，异常会抛在 Activity 构造期，
+ * 界面还没建出来就闪退，什么都看不到。改成显式调用 + 捕获错误。
+ */
 public class Llama {
 
-    static {
-        System.loadLibrary("xiaodou");
+    /** 加载失败时的原因，null 表示成功 */
+    public static String loadError = null;
+    private static boolean libReady = false;
+
+    public static synchronized boolean ensureLibrary() {
+        if (libReady) return true;
+        if (loadError != null) return false;
+        try {
+            System.loadLibrary("xiaodou");
+            libReady = true;
+        } catch (Throwable t) {
+            loadError = t.getClass().getSimpleName() + ": " + t.getMessage();
+        }
+        return libReady;
     }
 
     /** 流式回调：每出来一个完整字符调一次，跑在推理线程上 */
@@ -29,7 +45,13 @@ public class Llama {
     private long handle = 0;
 
     public boolean load(String path, int threads, int nCtx) {
-        handle = nativeLoad(path, threads, nCtx);
+        if (!ensureLibrary()) return false;
+        try {
+            handle = nativeLoad(path, threads, nCtx);
+        } catch (Throwable t) {
+            loadError = t.getClass().getSimpleName() + ": " + t.getMessage();
+            handle = 0;
+        }
         return handle != 0;
     }
 
@@ -39,7 +61,11 @@ public class Llama {
 
     public String chat(String prompt, int maxNew, float temp, float topP, int topK, TokenSink sink) {
         if (handle == 0) return "";
-        return nativeChat(handle, prompt, maxNew, temp, topP, topK, new Callback(sink));
+        try {
+            return nativeChat(handle, prompt, maxNew, temp, topP, topK, new Callback(sink));
+        } catch (Throwable t) {
+            return "";
+        }
     }
 
     public String info() {
@@ -48,7 +74,10 @@ public class Llama {
 
     public void free() {
         if (handle != 0) {
-            nativeFree(handle);
+            try {
+                nativeFree(handle);
+            } catch (Throwable ignored) {
+            }
             handle = 0;
         }
     }

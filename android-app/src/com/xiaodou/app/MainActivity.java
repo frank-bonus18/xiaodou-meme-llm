@@ -75,11 +75,27 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        try {
+            start();
+        } catch (final Throwable t) {
+            CrashLog.write(t);
+            showCrashScreen("启动时崩了", CrashLog.describe(t) + "\n" + deviceInfo());
+        }
+    }
+
+    private void start() {
         Window w = getWindow();
         w.setStatusBarColor(BG);
         w.setNavigationBarColor(BG);
         modelFile = new File(getFilesDir(), MODEL_NAME);
         setContentView(buildUi());
+
+        // 上一次如果崩过，先把现场摆出来
+        String last = CrashLog.readAndClear();
+        if (last != null) {
+            showCrashScreen("上次运行时崩溃了", last);
+            return;
+        }
 
         if (modelFile.exists() && modelFile.length() > 100L * 1024 * 1024) {
             loadModel();
@@ -89,6 +105,92 @@ public class MainActivity extends Activity {
                     "选择来源");
         }
     }
+
+    // ---------------- 崩溃取证 ----------------
+
+    private String deviceInfo() {
+        return CrashLog.deviceInfo();
+    }
+
+    private void showCrashScreen(String title, String detail) {
+        ScrollView sv = new ScrollView(this);
+        sv.setBackgroundColor(BG);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(28), dp(20), dp(20));
+
+        TextView t = new TextView(this);
+        t.setText(title);
+        t.setTextColor(0xFFFF6B6B);
+        t.setTextSize(18f);
+        t.getPaint().setFakeBoldText(true);
+        box.addView(t);
+
+        TextView d = new TextView(this);
+        d.setText(detail);
+        d.setTextColor(TEXT);
+        d.setTextSize(11.5f);
+        d.setTextIsSelectable(true);
+        d.setPadding(0, dp(14), 0, dp(18));
+        box.addView(d);
+
+        TextView copy = new TextView(this);
+        copy.setText("复制错误信息");
+        copy.setTextColor(0xFF0A0A0C);
+        copy.setGravity(Gravity.CENTER);
+        copy.getPaint().setFakeBoldText(true);
+        copy.setBackground(round(ACCENT, 12));
+        copy.setPadding(0, dp(12), 0, dp(12));
+        final String all = title + "\n\n" + detail;
+        copy.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                android.content.ClipboardManager cm =
+                        (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("crash", all));
+                    toast("已复制，发给开发者就行");
+                }
+            }
+        });
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.bottomMargin = dp(10);
+        box.addView(copy, clp);
+
+        TextView again = new TextView(this);
+        again.setText("忽略并重试");
+        again.setTextColor(TEXT);
+        again.setGravity(Gravity.CENTER);
+        again.setBackground(border(SURFACE2, MUTED, 12));
+        again.setPadding(0, dp(12), 0, dp(12));
+        again.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                recreate();
+            }
+        });
+        box.addView(again, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView web = new TextView(this);
+        web.setText("先用网页版");
+        web.setTextColor(MUTED);
+        web.setGravity(Gravity.CENTER);
+        web.setPadding(0, dp(16), 0, 0);
+        web.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW,
+                            Uri.parse("https://frank-bonus18.github.io/xiaodou-meme-llm/")));
+                } catch (Throwable ignored) {
+                }
+            }
+        });
+        box.addView(web);
+
+        sv.addView(box);
+        setContentView(sv);
+    }
+
 
     // ---------------- UI ----------------
 
@@ -401,6 +503,10 @@ public class MainActivity extends Activity {
                             addBubble(funnyMode
                                     ? "来了来了。我是小豆，0.5B 的小模型，就在你手机里跑着，不联网也能聊。"
                                     : "你好，本地模型已就绪，请提问。", false);
+                        } else if (Llama.loadError != null) {
+                            showCrashScreen("推理库加载失败",
+                                    "libxiaodou.so 没加载起来，这个包里就是这个问题。\n\n"
+                                            + Llama.loadError + "\n\n" + deviceInfo());
                         } else {
                             showStatus("模型加载失败", "文件可能损坏，或者可用内存不够。可以重新下载一次。", "重试");
                         }
