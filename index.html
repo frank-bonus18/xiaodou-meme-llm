@@ -35,6 +35,12 @@
   .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 14px}
   .stat b{display:block;font-size:22px;font-weight:800;letter-spacing:-.5px}
   .stat span{font-size:12px;color:var(--muted)}
+  /* 下载条 */
+  .dl{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:22px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+  .dl .txt{flex:1;min-width:200px}
+  .dl .txt b{display:block;font-size:14px;margin-bottom:3px}
+  .dl .txt span{font-size:12px;color:var(--muted);line-height:1.6}
+  .dl a{display:inline-block;background:var(--accent);color:#0a0a0c;font-size:13.5px;font-weight:700;text-decoration:none;padding:10px 18px;border-radius:10px;white-space:nowrap}
   /* 区块 */
   section{padding:44px 0;border-top:1px solid var(--line)}
   h2{font-size:19px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
@@ -100,6 +106,14 @@
       <div class="stat"><b>2.78</b><span>验证集 loss</span></div>
       <div class="stat"><b>269</b><span>对话语料条数</span></div>
       <div class="stat"><b>34MB</b><span>LoRA adapter</span></div>
+    </div>
+
+    <div class="dl">
+      <div class="txt">
+        <b>安卓 App（17KB）</b>
+        <span>原生 WebView 壳，深色同色系界面，支持返回键、离线提示。minSdk 23，安卓 6.0 以上都能装。</span>
+      </div>
+      <a href="download/xiaodou.apk">下载 APK</a>
     </div>
   </div>
 
