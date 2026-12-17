@@ -110,12 +110,38 @@
 
     <div class="dl">
       <div class="txt">
-        <b>安卓 App（17KB）</b>
-        <span>原生 WebView 壳，深色同色系界面，支持返回键、离线提示。minSdk 23，安卓 6.0 以上都能装。</span>
+        <b>安卓 App · 端侧运行（2.7MB）</b>
+        <span>模型直接跑在手机 CPU 上，断网也能聊。用 llama.cpp 交叉编译成 arm64 库，Q8_0 量化 507MB，对话时约 20~30 字/秒。首次打开下载一次权重即可。</span>
       </div>
       <a href="download/xiaodou.apk">下载 APK</a>
+      <a href="https://github.com/frank-bonus18/xiaodou-meme-llm/releases/download/v1.0/xiaodou-qwen0.5b-q8.gguf" style="background:transparent;border:1px solid var(--line);color:var(--text)">模型 GGUF</a>
     </div>
   </div>
+
+  <section>
+    <h2>在手机上真正跑起来</h2>
+    <p class="hint">从权重到 APK 的完整链路，全部在这台 2 核机器上完成。</p>
+    <div class="modes">
+      <div class="mode">
+        <h3>1 · 合并 + 量化</h3>
+        <p>LoRA 用 peft 合并回 Qwen2.5-0.5B 基座，转成 GGUF f16（949MB），再量化到 <b>Q8_0（507MB）</b>。Q4_K_M 只有 380MB，但 0.5B 这个体量被压到 4bit 之后就开始说断句，实测评比后选了 Q8。</p>
+      </div>
+      <div class="mode free">
+        <h3>2 · 交叉编译</h3>
+        <p>用 NDK r26b 把 llama.cpp 编成 <b>arm64-v8a</b> 的 libxiaodou.so，静态链接后 strip 到 7MB。推理核心抽成 <code>xiaodou_core.h</code>，桌面端测试程序和手机 App 跑的是<b>同一份代码</b>。</p>
+      </div>
+    </div>
+    <div class="pair" style="margin-top:12px">
+      <div class="card">
+        <div class="who"><i></i>实测速度（2 核 CPU 桌面端）</div>
+        <p>prompt 165.7 t/s · 生成 <b>29.5 t/s</b>，手机上大致同一量级。</p>
+      </div>
+      <div class="card ft">
+        <div class="who"><i></i>同一份核心代码的真实输出</div>
+        <p>问「今天考试考砸了」→「哈哈哈这叫考试基础，真人不基础。明天继续，别自己给自己发退学通知。」</p>
+      </div>
+    </div>
+  </section>
 
   <section>
     <h2>同一句话，两种回答</h2>

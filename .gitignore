@@ -6,3 +6,6 @@ __pycache__/
 android-app/build/
 android-app/debug.keystore
 android-app/*.idsig
+android-app/build/
+android-app/*.idsig
+build/
